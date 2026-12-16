@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b25">
+  <title>Meja Kasir · POS Offline</title>
+  <style>
+    :root{color-scheme:light;--ink:#182a24;--muted:#60716a;--line:#e3e9e4;--paper:#f5f7f3;--white:#fff;--green:#235b46;--dark:#122b25;--mint:#e7f2e9;--lime:#daf3a3;--red:#9a3f36;--rail:226px;--top:68px;font:14px/1.5 'Segoe UI',system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,main:focus-visible{outline:3px solid #70aa83;outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}button,a,input,select{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.045em}h2{font-size:18px;letter-spacing:-.025em}h3{font-size:15px}small,.muted{color:var(--muted)}.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+    .rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--dark);color:#ebf5ee;display:flex;flex-direction:column;padding:24px 16px 16px;z-index:2;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:0 7px;margin-bottom:34px}.brand-mark{width:37px;height:37px;border-radius:11px;background:var(--lime);display:grid;place-items:center;color:var(--dark);flex:none}.brand-mark i{display:block;width:19px;height:13px;border:2px solid;border-radius:3px;position:relative}.brand-mark i:before{content:'';position:absolute;inset:3px 2px auto;border-top:2px solid}.brand-mark i:after{content:'';position:absolute;width:5px;height:2px;background:currentColor;right:2px;bottom:1px}.brand strong,.brand small{display:block}.brand strong{font-size:17px;letter-spacing:-.04em}.brand small,.rail-label,.rail-footer small{color:#a6bdb0}.brand small{font-size:11px}.rail-label{display:block;margin:0 9px 7px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.nav-group{display:grid;gap:3px;margin-bottom:21px}.nav-link{display:flex;align-items:center;gap:10px;min-height:39px;padding:7px 9px;border-radius:8px;color:#d0dfd5;font-size:13px;font-weight:600}.nav-link:hover{background:#203e34;color:white}.nav-link[aria-current=page]{background:#2b4e40;color:#f6fcf8}.nav-link[aria-current=page] .ico{color:var(--lime)}.ico{display:inline-grid;place-items:center;width:20px;height:20px;flex:none;font-size:17px;font-weight:600;line-height:1}.rail-footer{display:flex;gap:9px;align-items:center;margin-top:auto;border-top:1px solid #355045;padding:14px 7px 0;font-size:12px}.rail-footer small{display:block;font-size:11px}.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dfeee4;color:#254737;font-size:11px;font-weight:750;flex:none}
+    .shell{margin-left:var(--rail);min-width:0}.topbar{height:var(--top);position:sticky;top:0;z-index:1;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:15px}.crumb{display:flex;align-items:center;gap:10px;font-size:13px}.top-actions,.inline,.toolbar,.form-actions{display:flex;align-items:center;gap:10px}.offline{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;white-space:nowrap}.offline:before,.dot:before{content:'';width:7px;height:7px;border-radius:50%;background:#5da271}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:8px;background:white;min-height:38px;padding:7px 12px;font-size:13px;font-weight:650;white-space:nowrap}.btn:hover:not(:disabled){background:#eef4ef;border-color:#bfd3c5}.btn.primary{color:white;background:var(--green);border-color:var(--green)}.btn.primary:hover:not(:disabled){background:#174735;border-color:#174735}.btn.quiet{min-height:32px;padding:4px 8px;background:transparent;border-color:transparent}.btn.danger{color:var(--red)}.btn.square{width:32px;min-height:32px;padding:0}.btn.full{width:100%}.btn.lg{min-height:45px}.mini-menu{display:none}
+    main{max-width:1640px;margin:auto;padding:27px 30px 36px;min-width:0}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:21px}.heading p{margin-top:5px;color:var(--muted);font-size:13px}.heading .toolbar{flex-wrap:wrap}.panel,.metric{background:var(--white);border:1px solid var(--line);border-radius:13px;min-width:0;box-shadow:0 1px 2px #213a2a04}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}.panel-head p{font-size:12px;color:var(--muted);margin-top:2px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.metrics.three{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{padding:13px 15px 14px}.metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600}.metric-icon{width:28px;height:28px;border-radius:8px;background:var(--mint);color:var(--green);font-size:15px}.metric-value{display:block;margin-top:5px;font-size:clamp(19px,2.1vw,29px);line-height:1.24;font-weight:750;letter-spacing:-.055em}.metric small{display:block;font-size:11px;margin-top:4px}.split{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:15px;margin-bottom:15px}.legend{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:11px;white-space:nowrap}.legend i{width:9px;height:9px;background:#52816b;border-radius:3px}.plot{display:grid;grid-template-columns:auto minmax(0,1fr);padding:3px 18px 13px;gap:8px}.axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--muted);font-size:10px;line-height:1;padding-bottom:23px}.chart{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;min-width:0;align-items:end;gap:7px;height:150px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 31.75px) 0 0/100% 127px no-repeat}.chart-item{display:grid;grid-template-rows:127px 23px;align-items:end;text-align:center;color:var(--muted);font-size:10px;min-width:0}.chart-bar{display:block;width:min(65%,35px);margin-inline:auto;background:#84ae96;border-radius:5px 5px 0 0;min-height:2px}.chart-item:last-child .chart-bar,.chart-item:hover .chart-bar{background:var(--green)}.chart-item span{line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-list{display:grid;padding:0 18px 11px}.rank-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #edf0ed}.rank-row:first-child{border:0}.rank-row div{flex:1;min-width:0}.rank-row strong,.rank-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-row strong{font-size:12px}.rank-row small{font-size:11px}.rank-row > b{font-size:12px;white-space:nowrap}.tile{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:8px;background:#e6efe7;color:#2a6045;font-size:10px;font-weight:750}.tone-1{background:#f5ebd8;color:#78591e}.tone-2{background:#e9e7f3;color:#5b4a83}.tone-3{background:#f5e8e4;color:#854a3e}.tone-4{background:#e1edf3;color:#315e79}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{color:var(--muted);font-size:11px;font-weight:650;background:#f7f9f6;white-space:nowrap}th,td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:middle}th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}td small{display:block;font-size:11px}td strong{font-weight:650}.right{text-align:right}.pill{display:inline-flex;gap:5px;align-items:center;padding:3px 8px;border-radius:999px;background:#ecf3ed;color:#315e48;font-size:11px;font-weight:650;white-space:nowrap}.pill.gray{background:#eef0ef;color:#53615b}.pill.amber{background:#f8efdc;color:#76571e}.pill.rose{background:#f8ebe8;color:#8d4037}.empty{padding:24px 15px;color:var(--muted);text-align:center;font-size:13px}.table-foot{padding:10px 18px;color:var(--muted);border-top:1px solid var(--line);font-size:11px}
+    input,select{width:100%;height:38px;border:1px solid #dce5dd;border-radius:8px;background:white;color:var(--ink);padding:0 10px;min-width:0}input::placeholder{color:#687a70}.toolbar input[type=search]{width:min(260px,100%)}.toolbar select,.heading select{width:auto}.form-field{display:grid;gap:5px;font-size:12px;font-weight:650;min-width:0}.form-field small{font-weight:400}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settings{margin-top:15px}.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 14px}.chip{min-height:27px;padding:3px 9px;font-size:11px}.chip[aria-pressed=true]{background:var(--mint);border-color:#b4d1bb;color:var(--green)}.form-actions{justify-content:flex-end;margin-top:4px}.filter-dates{display:flex;gap:8px;align-items:end}.filter-dates input{width:130px}.error{color:var(--red);font-size:12px;font-weight:600}.error:empty{display:none}
+    .register{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:15px;align-items:start}.catalog-search{padding:0 18px 12px}.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;padding:0 18px 18px}.product{background:#fff;border:1px solid var(--line);border-radius:9px;display:grid;gap:4px;text-align:left;padding:10px;min-width:0}.product:hover:not(:disabled){border-color:#80ae8e;background:#f5faf5}.product .tile{margin-bottom:3px}.product-name{font-weight:650;font-size:13px;overflow-wrap:anywhere}.product strong{font-size:13px;color:var(--green)}.product small{font-size:10px}.cart{position:sticky;top:calc(var(--top) + 12px)}.cart-head{padding:0 16px 12px}.cart-lines{max-height:245px;overflow:auto;border-block:1px solid var(--line)}.cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid #edf0ed}.cart-row:last-child{border:0}.cart-row strong,.cart-row small{display:block}.cart-row strong{font-size:12px;overflow-wrap:anywhere}.cart-row small{font-size:11px}.qty{display:flex;align-items:center;gap:4px}.qty .btn{width:27px;min-height:27px}.qty output{width:21px;text-align:center;font-size:12px}.cart-bottom{padding:13px 16px;display:grid;gap:10px}.total{display:flex;align-items:center;justify-content:space-between;gap:8px}.total strong{font-size:24px;line-height:1.15;letter-spacing:-.04em}.manual{background:#edf4ee;border-radius:8px;padding:9px 11px;color:#385a48;font-size:12px}.receipt-meta,.receipt-totals{display:grid;gap:4px}.receipt-meta div,.receipt-totals div{display:flex;justify-content:space-between;gap:12px}.receipt-totals{border-top:1px solid var(--line);padding-top:10px}.receipt-title{text-align:center}.receipt .table-wrap{border:1px solid var(--line);border-radius:8px}
+    dialog{border:1px solid var(--line);border-radius:15px;padding:0;width:min(500px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink);box-shadow:0 22px 70px #102b2845}dialog::backdrop{background:#11282084}.dialog-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 17px;border-bottom:1px solid var(--line)}.dialog-body{padding:16px 17px;display:grid;gap:12px}.dialog-body form{display:grid;gap:12px}.toast{position:fixed;bottom:20px;right:22px;max-width:min(360px,calc(100% - 44px));background:var(--dark);color:white;border-radius:9px;padding:10px 14px;z-index:4;box-shadow:0 3px 15px #17362b32}.toast:empty{display:none}
+    @media(max-width:1150px){:root{--rail:198px}.topbar,main{padding-inline:20px}.split{grid-template-columns:minmax(0,1.45fr) minmax(235px,1fr)}.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}}
+    @media(max-width:860px){:root{--rail:174px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.heading{align-items:flex-start;flex-direction:column}.register,.split{grid-template-columns:minmax(0,1fr)}.cart{position:static}.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}}
+    @media(max-width:620px){:root{--rail:0px;--top:54px}.rail{display:none}.rail.open{display:flex;width:210px;top:var(--top)}.mini-menu{display:inline-flex}.topbar,main{padding-inline:12px}.topbar{z-index:3}.crumb .muted,.crumb .sep,.offline{display:none}main{padding-top:18px}.metrics.three{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-head{flex-wrap:wrap}.heading .toolbar{width:100%}.field-grid{grid-template-columns:1fr}.filter-dates input{width:120px}}
+    @media print{body{background:#fff}.shell,.rail,.toast{display:none!important}dialog[open]{position:static;inset:auto;max-height:none;width:100%;margin:0;border:0;box-shadow:none;overflow:visible}dialog::backdrop{display:none}.dialog-head,.receipt .form-actions{display:none}.receipt{color:#000}}
+  </style>
+</head>
+<body>
+  <aside class="rail" id="rail" aria-label="Sidebar"></aside>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    'use strict';
+
+    const pages = {
+      dashboard: ['Dashboard', '▦'], barang: ['Master Barang', '▤'], customer: ['Customer', '◎'],
+      kas: ['Pemasukan & Pengeluaran', '⇄'], pegawai: ['Pegawai', '♙'], log: ['Log Aktivitas', '◷'], kasir: ['Kasir', '▣']
+    };
+    const tiers = ['Reguler', 'Member', 'Grosir'];
+    const methods = ['Tunai', 'Transfer', 'QRIS'];
+    const currency = new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0});
+    const rupiah = amount => currency.format(amount);
+    const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
+    const icon = glyph => `<span class="ico" aria-hidden="true">${glyph}</span>`;
+    const dateKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    const parseDate = key => new Date(`${key}T00:00:00`);
+    const shortDate = date => new Intl.DateTimeFormat('id-ID', {day:'numeric', month:'short'}).format(date);
+    const fullDate = date => new Intl.DateTimeFormat('id-ID', {day:'numeric', month:'short', year:'numeric'}).format(date);
+    const timeLabel = date => new Intl.DateTimeFormat('id-ID', {hour:'2-digit', minute:'2-digit'}).format(date);
+    const dayOffset = (days, base = new Date()) => {
+      const date = new Date(base);
+      date.setDate(date.getDate() + days);
+      return date;
+    };
+    const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
+    const money = value => `<span class="money">${rupiah(value)}</span>`;
+    const pill = (label, tone = '') => `<span class="pill ${tone}">${escape(label)}</span>`;
+    const empty = message => `<p class="empty">${escape(message)}</p>`;
+    const searchBox = (name, placeholder) => `<input type="search" data-search="${name}" aria-label="${placeholder}" placeholder="${placeholder}" value="${escape(filters[name])}" autocomplete="off">`;
+    const options = (items, value) => items.map(([key,label]) => `<option value="${escape(key)}"${String(key) === String(value) ? ' selected' : ''}>${escape(label)}</option>`).join('');
+    const basicOptions = items => items.map(item => [item,item]);
+    const field = (label, control) => `<label class="form-field"><span>${label}</span>${control}</label>`;
+    const initials = name => name.trim().split(/\s+/).slice(0,2).map(word => word[0]?.toUpperCase()).join('');
+    const tile = (name, tone) => `<span class="tile tone-${tone % 5}" aria-hidden="true">${escape(initials(name))}</span>`;
+    const operator = {id:1, name:'Dian Pratama', role:'Admin', active:true};
+    const main = document.querySelector('#main');
+    const dialog = document.querySelector('#dialog');
+    const rail = document.querySelector('#rail');
+    const topbar = document.querySelector('#topbar');
+    const toast = document.querySelector('#toast');
+
+    const state = {
+      categories:[{id:1,name:'Minuman'},{id:2,name:'Makanan'},{id:3,name:'Kebutuhan Harian'}],
+      products:[
+        {id:1,sku:'MNM-001',name:'Kopi Susu 250 ml',category:1,price:18000,member:16000,wholesale:14000,stock:42},
+        {id:2,sku:'MNM-002',name:'Air Mineral 600 ml',category:1,price:5000,member:4500,wholesale:4000,stock:64},
+        {id:3,sku:'MKN-001',name:'Roti Cokelat',category:2,price:12000,member:11000,wholesale:10000,stock:24},
+        {id:4,sku:'MKN-002',name:'Keripik Singkong',category:2,price:15000,member:null,wholesale:13000,stock:31},
+        {id:5,sku:'MNM-003',name:'Teh Melati 350 ml',category:1,price:9000,member:null,wholesale:null,stock:27},
+        {id:6,sku:'KHR-001',name:'Tisu Saku',category:3,price:7000,member:6500,wholesale:null,stock:4},
+        {id:7,sku:'MKN-003',name:'Biskuit Gandum',category:2,price:18000,member:17000,wholesale:15500,stock:12},
+        {id:8,sku:'KHR-002',name:'Sabun Batang',category:3,price:8000,member:null,wholesale:7000,stock:0},
+        {id:9,sku:'MNM-004',name:'Susu UHT Cokelat',category:1,price:11000,member:10000,wholesale:9500,stock:22}
+      ].map(product => ({...product, active:true})),
+      customers:[
+        {id:1,name:'Nadia Putri',phone:'081234500101',tier:'Member'},
+        {id:2,name:'Warung Sumber Rezeki',phone:'081234500102',tier:'Grosir'},
+        {id:3,name:'Reza Maulana',phone:'081234500103',tier:'Reguler'}
+      ],
+      employees:[operator,{id:2,name:'Ayu Lestari',role:'Kasir',active:true},{id:3,name:'Bagas Aditya',role:'Kasir',active:false}],
+      sales:[], cash:[], logs:[]
+    };
+    const filters = {dashboard:'week', kas:'week', dashboardDate:dateKey(new Date()), kasDate:dateKey(new Date()),
+      log:'', barang:'', customer:'', pegawai:'', kasir:'', category:0, allSales:false};
+    const cart = new Map();
+    let customerId = 0;
+    let nextId = 100;
+    let saleNumber = 1;
+    let toastTimer;
+    let page = '';
+    let restoreFocus;
+
+    const getProduct = id => state.products.find(item => item.id === id);
+    const getCustomer = id => state.customers.find(item => item.id === id);
+    const categoryName = id => state.categories.find(item => item.id === id)?.name ?? '—';
+    const unitPrice = (product, tier) => {
+      if (tier === 'Member') return product.member ?? product.price;
+      if (tier === 'Grosir') return product.wholesale ?? product.price;
+      return product.price;
+    };
+    const makeLine = (product, quantity, tier) => ({id:product.id, name:product.name, sku:product.sku, quantity, price:unitPrice(product,tier)});
+    const lineTotal = line => line.quantity * line.price;
+    const saleCode = () => `TRX-${String(saleNumber++).padStart(4,'0')}`;
+    function seedDemo() {
+      const now = new Date();
+      const days = [[5,3],[7,6,2],[4,3],[6,7,3],[5,3,2],[8,6,3],[7,5,3]];
+      days.forEach((quantities, index) => {
+        quantities.forEach((quantity, slot) => {
+          const date = dayOffset(index - 6,now);
+          date.setHours(8 + slot, 15 + index * 4, 0, 0);
+          if (date > now) date.setTime(Math.max(parseDate(dateKey(now)).getTime(), now.getTime() - (quantities.length - slot) * 60000));
+          const customer = slot ? getCustomer(slot) : undefined;
+          const tier = customer?.tier ?? 'Reguler';
+          const lines = [makeLine(getProduct(slot + 1), quantity, tier), makeLine(getProduct(4 + (slot + index) % 4), 1 + index % 3, tier)];
+          const method = methods[(index + slot) % methods.length];
+          const total = sum(lines, lineTotal);
+          state.sales.push({id:saleCode(),date,customer:customer?.name ?? 'Umum',tier,employee:'Ayu Lestari',lines,total,method,paid:total,change:0});
+        });
+      });
+      state.cash.push(
+        {id:nextId++,date:dateKey(dayOffset(-3)),type:'Keluar',description:'Belanja kantong belanja',amount:65000},
+        {id:nextId++,date:dateKey(dayOffset(-1)),type:'Masuk',description:'Pendapatan titip jual',amount:45000},
+        {id:nextId++,date:dateKey(new Date()),type:'Keluar',description:'Biaya kebersihan',amount:30000}
+      );
+      const seedSale = state.sales.at(-1);
+      state.logs.push({date:new Date(), actor:operator.name, action:'Barang diperbarui', detail:'Kopi Susu 250 ml'},
+        {date:seedSale.date,actor:seedSale.employee,action:'Transaksi selesai',detail:`${seedSale.id} · ${rupiah(seedSale.total)}`},
+        {date:dayOffset(-1),actor:operator.name,action:'Customer ditambahkan',detail:'Nadia Putri'});
+    }
+    seedDemo();
+
+    const group = (label, keys) => `<span class="rail-label">${label}</span><nav class="nav-group" aria-label="${label}">${keys.map(key => `<a class="nav-link" href="#${key}"${key === page ? ' aria-current="page"' : ''}>${icon(pages[key][1])}${pages[key][0]}</a>`).join('')}</nav>`;
+    function renderShell() {
+      rail.innerHTML = `<a class="brand" href="#dashboard" aria-label="Meja Kasir, dashboard"><span class="brand-mark" aria-hidden="true"><i></i></span><span><strong>Meja Kasir</strong><small>POS Toko Harian</small></span></a>
+        ${group('Ringkasan',['dashboard','kasir'])}${group('Pengelolaan',['barang','customer','kas','pegawai','log'])}
+        <div class="rail-footer"><span class="avatar">${initials(operator.name)}</span><div><strong>${escape(operator.name)}</strong><small>${operator.role} · Operator demo</small></div></div>`;
+      topbar.innerHTML = `<div class="crumb"><button type="button" class="btn square mini-menu" data-action="toggle-menu" aria-controls="rail" aria-expanded="${rail.classList.contains('open')}" aria-label="Buka menu">☰</button><span class="muted">Ruang kerja</span><span class="sep muted" aria-hidden="true">/</span><strong>${pages[page][0]}</strong></div>
+        <div class="top-actions"><span class="offline">Mode offline</span>${page !== 'kasir' ? '<a class="btn primary" href="#kasir">Buka Kasir <span aria-hidden="true">↗</span></a>' : '<a class="btn" href="#dashboard">← Dashboard</a>'}</div>`;
+    }
+    const heading = (title, subtitle, controls = '') => `<section class="heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${controls ? `<div class="toolbar">${controls}</div>` : ''}</section>`;
+    const periodOptions = [['today','Hari ini'],['week','7 hari terakhir'],['month','Bulan ini'],['date','Tanggal pilihan'],['all','Semua periode']];
+    const periodControl = key => `<select data-filter="${key}" aria-label="Periode ${key === 'kas' ? 'rekap kas' : 'penjualan'}">${options(periodOptions,filters[key])}</select>` +
+      (filters[key] === 'date' ? `<input type="date" data-filter="${key}Date" aria-label="Tanggal laporan" value="${escape(filters[`${key}Date`])}" style="width:auto">` : '');
+    function inPeriod(value, period, selectedDate) {
+      const today = new Date();
+      const key = typeof value === 'string' ? value : dateKey(value);
+      if (period === 'all') return true;
+      if (period === 'date') return key === selectedDate;
+      if (period === 'today') return key === dateKey(today);
+      const first = period === 'month' ? new Date(today.getFullYear(),today.getMonth(),1) : dayOffset(-6,today);
+      return key >= dateKey(first) && key <= dateKey(today);
+    }
+    const metric = (label, value, glyph, description) => `<article class="metric"><div class="metric-top"><span>${label}</span><span class="ico metric-icon" aria-hidden="true">${glyph}</span></div><strong class="metric-value">${value}</strong><small>${description}</small></article>`;
+    const methodPill = method => pill(method, method === 'Transfer' ? 'gray' : method === 'QRIS' ? 'amber' : '');
+    const saleSort = (a,b) => b.date - a.date || b.id.localeCompare(a.id, 'id', {numeric:true});
+    const table = (columns, rows, message) => `<div class="table-wrap"><table><thead><tr>${columns.map(column => `<th scope="col"${column.startsWith('>') ? ' class="right"' : ''}>${column.replace(/^>/,'')}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${columns.length}">${empty(message)}</td></tr>`}</tbody></table></div>`;
+    const editButton = (action, id, label = 'Edit') => `<button type="button" class="btn quiet" data-action="${action}" data-id="${id}">${label}</button>`;
+
+    function salesChart(sales, period) {
+      const today = new Date();
+      let buckets;
+      if (period === 'today' || period === 'date') {
+        buckets = Array.from({length:6}, (_,index) => ({label:`${String(index * 4).padStart(2,'0')}:00`, total:sum(sales.filter(sale => Math.floor(sale.date.getHours()/4) === index), sale => sale.total)}));
+      } else if (period === 'week') {
+        buckets = Array.from({length:7}, (_,index) => {
+          const date = dayOffset(index - 6, today);
+          return {label:shortDate(date),total:sum(sales.filter(sale => dateKey(sale.date) === dateKey(date)), sale => sale.total)};
+        });
+      } else if (period === 'month') {
+        buckets = Array.from({length:Math.ceil(today.getDate()/5)}, (_,index) => {
+          const start = index * 5 + 1;
+          const end = Math.min(start + 4,today.getDate());
+          return {label:start === end ? `${start}` : `${start}–${end}`,total:sum(sales.filter(sale => sale.date.getDate() >= start && sale.date.getDate() <= end), sale => sale.total)};
+        });
+      } else {
+        const byDate = new Map();
+        [...sales].sort((a,b) => a.date-b.date).forEach(sale => {
+          const key = dateKey(sale.date).slice(0,7);
+          byDate.set(key,(byDate.get(key) ?? 0) + sale.total);
+        });
+        buckets = [...byDate].map(([key,total]) => ({label:new Intl.DateTimeFormat('id-ID',{month:'short',year:'2-digit'}).format(parseDate(`${key}-01`)), total}));
+      }
+      if (!sales.length) return empty('Belum ada penjualan pada periode ini.');
+      const peak = Math.max(...buckets.map(bucket => bucket.total));
+      const step = 10 ** Math.max(0,Math.floor(Math.log10(peak)) - 1);
+      const max = Math.ceil(peak / (step * 4)) * step * 4;
+      const number = new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1});
+      return `<div class="plot"><div class="axis" aria-hidden="true">${[1,.75,.5,.25,0].map(fraction => `<span>${number.format(max * fraction)}</span>`).join('')}</div>
+        <div class="chart" role="list" aria-label="Omzet per kelompok waktu">${buckets.map(bucket => `<div class="chart-item" role="listitem" aria-label="${bucket.label}, ${rupiah(bucket.total)}" title="${bucket.label}: ${rupiah(bucket.total)}"><i class="chart-bar" style="height:${bucket.total / max * 100}%" aria-hidden="true"></i><span>${bucket.label}</span></div>`).join('')}</div></div>`;
+    }
+    function dashboard() {
+      const period = filters.dashboard;
+      const sales = state.sales.filter(sale => inPeriod(sale.date,period,filters.dashboardDate)).sort(saleSort);
+      const total = sum(sales,sale => sale.total);
+      const units = sum(sales,sale => sum(sale.lines,line => line.quantity));
+      const ranks = new Map();
+      sales.forEach(sale => sale.lines.forEach(line => {
+        const current = ranks.get(line.id) ?? {name:line.name,sku:line.sku,quantity:0};
+        current.quantity += line.quantity;
+        ranks.set(line.id,current);
+      }));
+      const popular = [...ranks.values()].sort((a,b) => b.quantity-a.quantity).slice(0,3);
+      return `${heading('Dashboard','Pantau penjualan dan transaksi toko dalam satu tempat.',periodControl('dashboard'))}
+        <section class="metrics" aria-label="Ringkasan penjualan">
+          ${metric('Omzet penjualan',money(total),'↗','Total penjualan pada periode ini')}
+          ${metric('Jumlah transaksi',sales.length,'▤','Transaksi selesai')}
+          ${metric('Barang terjual',units,'▧','Unit terjual')}
+          ${metric('Rata-rata transaksi',money(sales.length ? Math.round(total / sales.length) : 0),'≈','Omzet per transaksi')}
+        </section>
+        <div class="split"><section class="panel"><div class="panel-head"><div><h2>Tren penjualan</h2><p>Omzet berdasarkan waktu transaksi</p></div><span class="legend"><i></i> Omzet (Rp)</span></div>${salesChart(sales,period)}</section>
+          <section class="panel"><div class="panel-head"><div><h2>Barang terlaris</h2><p>Berdasarkan jumlah unit terjual</p></div></div><div class="rank-list">${popular.length ? popular.map((item,index) => `<div class="rank-row">${tile(item.name,index)}<div><strong>${escape(item.name)}</strong><small>${escape(item.sku)}</small></div><b>${item.quantity} unit</b></div>`).join('') : empty('Belum ada barang terjual.')}</div></section></div>
+        <section class="panel"><div class="panel-head"><div><h2>${filters.allSales ? 'Daftar transaksi' : 'Transaksi terbaru'}</h2><p>Transaksi selesai dalam periode yang dipilih</p></div>
+        ${sales.length > 6 ? `<button type="button" class="btn" data-action="all-sales" aria-expanded="${filters.allSales}">${filters.allSales ? 'Tampilkan ringkas' : 'Lihat semua'}</button>` : ''}</div>
+        ${table(['Transaksi','Waktu','Customer','Pembayaran','>Total','>Struk'],(filters.allSales ? sales : sales.slice(0,6)).map(sale => `<tr><td><strong>${sale.id}</strong></td><td>${shortDate(sale.date)}, ${timeLabel(sale.date)}</td><td>${escape(sale.customer)}</td><td>${methodPill(sale.method)}</td><td class="right"><strong>${money(sale.total)}</strong></td><td class="right">${editButton('receipt',sale.id,'Lihat')}</td></tr>`),'Belum ada transaksi pada periode ini.')}</section>`;
+    }
+
+    const matches = (key, ...values) => values.some(value => String(value).toLocaleLowerCase('id').includes(filters[key].trim().toLocaleLowerCase('id')));
+    const statusPill = active => active ? pill('Aktif') : pill('Nonaktif','gray');
+    const tierPill = tier => pill(tier, tier === 'Grosir' ? 'amber' : tier === 'Reguler' ? 'gray' : '');
+    const addButton = (action,label) => `<button type="button" class="btn primary" data-action="${action}">+ ${label}</button>`;
+    function productTable() {
+      const products = state.products.filter(item => matches('barang',item.name,item.sku,categoryName(item.category)));
+      return table(['Barang','Jenis','>Harga Reguler','>Member','>Grosir','>Stok','Status','>Aksi'],products.map(product => `<tr>
+        <td><div class="inline">${tile(product.name,product.category - 1)}<div><strong>${escape(product.name)}</strong><small>${escape(product.sku)}</small></div></div></td>
+        <td>${escape(categoryName(product.category))}</td><td class="right">${money(product.price)}</td><td class="right">${product.member === null ? '—' : money(product.member)}</td><td class="right">${product.wholesale === null ? '—' : money(product.wholesale)}</td>
+        <td class="right">${product.stock <= 5 ? pill(product.stock,product.stock ? 'amber' : 'rose') : product.stock}</td><td>${statusPill(product.active)}</td><td class="right">${editButton('product',product.id)}</td></tr>`),'Barang yang dicari tidak ditemukan.') + `<div class="table-foot">${products.length} barang</div>`;
+    }
+    function productsView() {
+      return `${heading('Master Barang','Kelola katalog, stok, dan harga berdasarkan tipe customer.',addButton('product','Tambah barang'))}
+        <section class="panel"><div class="panel-head"><h2>Daftar barang</h2>${searchBox('barang','Cari barang atau SKU')}</div><div id="results">${productTable()}</div></section>
+        <section class="panel settings"><div class="panel-head"><div><h2>Jenis barang</h2><p>Pengelompokan katalog di kasir</p></div><button type="button" class="btn" data-action="category">+ Tambah jenis</button></div>
+        ${table(['Jenis','>Jumlah barang','>Aksi'],state.categories.map(category => `<tr><td>${escape(category.name)}</td><td class="right">${state.products.filter(product => product.category === category.id).length}</td><td class="right">${editButton('category',category.id)}</td></tr>`),'Belum ada jenis barang.')}</section>`;
+    }
+    function customerTable() {
+      const customers = state.customers.filter(item => matches('customer',item.name,item.phone,item.tier));
+      return table(['Nama','Telepon','Tipe harga','>Aksi'],customers.map(customer => `<tr><td><div class="inline"><span class="avatar">${escape(initials(customer.name))}</span><strong>${escape(customer.name)}</strong></div></td><td>${escape(customer.phone || '—')}</td><td>${tierPill(customer.tier)}</td><td class="right">${editButton('customer',customer.id)}</td></tr>`),'Customer yang dicari tidak ditemukan.') + `<div class="table-foot">${customers.length} customer</div>`;
+    }
+    function customersView() {
+      return `${heading('Customer','Kelola kontak customer dan tipe harga yang berlaku di kasir.',addButton('customer','Tambah customer'))}
+        <section class="panel"><div class="panel-head"><h2>Daftar customer</h2>${searchBox('customer','Cari customer')}</div><div id="results">${customerTable()}</div></section>`;
+    }
+    function cashView() {
+      const period = filters.kas;
+      const received = state.sales.filter(sale => inPeriod(sale.date,period,filters.kasDate)).map(sale => ({type:'Masuk',description:`Penjualan ${sale.id}`,date:dateKey(sale.date),amount:sale.total,source:sale.method,order:sale.date.getTime()}));
+      const manual = state.cash.filter(entry => inPeriod(entry.date,period,filters.kasDate)).map(entry => ({...entry,source:'Manual',order:parseDate(entry.date).getTime()}));
+      const entries = [...received,...manual].sort((a,b) => b.order-a.order || (b.id ?? 0)-(a.id ?? 0));
+      const income = sum(entries,entry => entry.type === 'Masuk' ? entry.amount : 0);
+      const expense = sum(entries,entry => entry.type === 'Keluar' ? entry.amount : 0);
+      return `${heading('Pemasukan & Pengeluaran','Rekap penjualan dan catatan arus kas toko.',periodControl('kas') + addButton('cash','Catat arus kas'))}
+        <section class="metrics three" aria-label="Ringkasan arus kas">${metric('Pemasukan',money(income),'↙','Penjualan dan pemasukan lain')}${metric('Pengeluaran',money(expense),'↗','Pengeluaran tercatat')}${metric('Arus kas bersih',money(income-expense),'⇄','Pemasukan dikurangi pengeluaran')}</section>
+        <section class="panel"><div class="panel-head"><div><h2>Riwayat arus kas</h2><p>${entries.length} catatan dalam periode ini</p></div></div>
+        ${table(['Tanggal','Keterangan','Jenis','Sumber','>Nominal'],entries.map(entry => `<tr><td>${fullDate(parseDate(entry.date))}</td><td><strong>${escape(entry.description)}</strong></td><td>${pill(entry.type,entry.type === 'Keluar' ? 'rose' : '')}</td><td>${escape(entry.source)}</td><td class="right"><strong>${entry.type === 'Keluar' ? '−' : '+'}${money(entry.amount)}</strong></td></tr>`),'Belum ada catatan untuk periode ini.')}</section>`;
+    }
+    function employeeTable() {
+      const employees = state.employees.filter(item => matches('pegawai',item.name,item.role,item.active ? 'Aktif' : 'Nonaktif'));
+      return table(['Nama','Peran','Status','>Aksi'],employees.map(employee => `<tr><td><div class="inline"><span class="avatar">${escape(initials(employee.name))}</span><strong>${escape(employee.name)}</strong></div></td><td>${escape(employee.role)}</td><td>${statusPill(employee.active)}</td><td class="right">${editButton('employee',employee.id)}</td></tr>`),'Pegawai yang dicari tidak ditemukan.') + `<div class="table-foot">${employees.length} pegawai</div>`;
+    }
+    function employeesView() {
+      return `${heading('Pegawai','Kelola daftar pegawai, peran, dan status kerja.',addButton('employee','Tambah pegawai'))}
+        <section class="panel"><div class="panel-head"><h2>Daftar pegawai</h2>${searchBox('pegawai','Cari pegawai')}</div><div id="results">${employeeTable()}</div></section>`;
+    }
+    function logTable() {
+      const entries = state.logs.filter(item => matches('log',item.actor,item.action,item.detail)).sort((a,b) => b.date-a.date);
+      return table(['Waktu','Pegawai','Aktivitas','Detail'],entries.map(item => `<tr><td>${fullDate(item.date)}, ${timeLabel(item.date)}</td><td>${escape(item.actor)}</td><td><strong>${escape(item.action)}</strong></td><td>${escape(item.detail)}</td></tr>`),'Aktivitas yang dicari tidak ditemukan.') + `<div class="table-foot">${entries.length} aktivitas</div>`;
+    }
+    function logView() {
+      return `${heading('Log Aktivitas','Telusuri perubahan data dan transaksi toko.')}
+        <section class="panel"><div class="panel-head"><h2>Riwayat aktivitas</h2>${searchBox('log','Cari aktivitas atau pegawai')}</div><div id="results">${logTable()}</div></section>`;
+    }
+
+    function catalog() {
+      const tier = getCustomer(customerId)?.tier ?? 'Reguler';
+      const products = state.products.filter(product => product.active && (!filters.category || product.category === filters.category) && matches('kasir',product.name,product.sku));
+      if (!products.length) return empty('Barang yang dicari tidak ditemukan.');
+      return `<div class="catalog-grid">${products.map(product => {
+        const remaining = Math.max(0,product.stock-(cart.get(product.id) ?? 0));
+        return `<button type="button" class="product" data-action="add" data-id="${product.id}" aria-label="Tambah ${escape(product.name)}" ${remaining ? '' : 'disabled'}>${tile(product.name,product.category-1)}<span class="product-name">${escape(product.name)}</span><small>${escape(product.sku)} · ${remaining ? `${remaining} tersedia` : 'Stok habis'}</small><strong>${money(unitPrice(product,tier))}</strong></button>`;
+      }).join('')}</div>`;
+    }
+    function currentCart() {
+      const customer = getCustomer(customerId);
+      const tier = customer?.tier ?? 'Reguler';
+      const items = [...cart].map(([id,quantity]) => {
+        const product = getProduct(id);
+        return {line:makeLine(product,quantity,tier),available:product.active && product.stock >= quantity,stock:product.active ? product.stock : 0};
+      });
+      const lines = items.map(item => item.line);
+      return {customer,tier,items,lines,total:sum(lines,lineTotal),valid:items.length > 0 && items.every(item => item.available)};
+    }
+    function cartPanel() {
+      const {items,tier,total,valid} = currentCart();
+      return `<div class="panel-head"><div><h2>Keranjang</h2><p>${sum(items,item => item.line.quantity)} unit</p></div>${tierPill(tier)}</div>
+        <div class="cart-head">${field('Customer',`<select id="sale-customer" data-filter="sale-customer">${options([[0,'Umum · Reguler'],...state.customers.map(customer => [customer.id,`${customer.name} · ${customer.tier}`])],customerId)}</select>`)}</div>
+        <div class="cart-lines">${items.length ? items.map(({line,available,stock}) => `<div class="cart-row"><div><strong>${escape(line.name)}</strong><small>${money(line.price)} / unit${available ? '' : ' · Stok tidak cukup'}</small></div><div class="qty">
+          <button type="button" class="btn square" data-action="minus" data-id="${line.id}" aria-label="Kurangi ${escape(line.name)}">−</button><output aria-label="Jumlah ${escape(line.name)}">${line.quantity}</output><button type="button" class="btn square" data-action="add" data-id="${line.id}" aria-label="Tambah jumlah ${escape(line.name)}" ${line.quantity >= stock ? 'disabled' : ''}>+</button></div></div>`).join('') : empty('Pilih barang untuk memulai transaksi.')}</div>
+        <div class="cart-bottom"><div class="total"><span>Total pembayaran</span><strong>${money(total)}</strong></div><button type="button" class="btn primary lg full" data-action="checkout" ${valid ? '' : 'disabled'}>Lanjut bayar <span aria-hidden="true">→</span></button></div>`;
+    }
+    function registerView() {
+      return `${heading('Kasir','Pilih barang, tentukan customer, lalu catat pembayaran.')}
+        <div class="register"><section class="panel"><div class="panel-head"><div><h2>Katalog barang</h2><p>Cari barang berdasarkan nama atau SKU</p></div></div><div class="catalog-search">${searchBox('kasir','Cari nama barang atau SKU')}</div>
+        <div class="chips" aria-label="Filter jenis barang">${[[0,'Semua jenis'],...state.categories.map(category => [category.id,category.name])].map(([id,label]) => `<button type="button" class="btn chip" data-action="catalog-category" data-id="${id}" aria-pressed="${id === filters.category}">${escape(label)}</button>`).join('')}</div>
+        <div id="results">${catalog()}</div></section><section class="panel cart" id="cart">${cartPanel()}</section></div>`;
+    }
+
+    const views = {dashboard,barang:productsView,customer:customersView,kas:cashView,pegawai:employeesView,log:logView,kasir:registerView};
+    const resultViews = {barang:productTable,customer:customerTable,pegawai:employeeTable,log:logTable,kasir:catalog};
+    function renderPage() {
+      main.innerHTML = views[page]();
+    }
+    function navigate() {
+      const key = location.hash.slice(1);
+      const destination = Object.hasOwn(pages,key) ? key : 'dashboard';
+      if (destination === page) return;
+      if (dialog.open) dialog.close();
+      rail.classList.remove('open');
+      page = destination;
+      document.title = `${pages[page][0]} · Meja Kasir`;
+      renderShell();
+      renderPage();
+      window.scrollTo(0,0);
+      main.focus({preventScroll:true});
+    }
+    function notify(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toastTimer = setTimeout(() => { toast.textContent = ''; },3500);
+    }
+    function logAction(action,detail) {
+      state.logs.unshift({date:new Date(),actor:operator.name,action,detail});
+    }
+
+    const textInput = (name,value = '',extra = '') => `<input name="${name}" value="${escape(value)}" ${extra}>`;
+    const numberInput = (name,value = '',extra = '',min = 0,max = 999999999) => textInput(name,value,`type="number" inputmode="numeric" min="${min}" step="1" max="${max}" ${extra}`);
+    const selectInput = (name,items,value) => `<select name="${name}">${options(items,value)}</select>`;
+    const activeInput = active => selectInput('active',[['yes','Aktif'],['no','Nonaktif']],active ? 'yes' : 'no');
+    function openDialog(title,body) {
+      if (!dialog.open) restoreFocus = document.activeElement;
+      dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button type="button" class="btn square" data-action="close" aria-label="Tutup">×</button></div>${body}`;
+      if (!dialog.open) dialog.showModal();
+      const firstField = dialog.querySelector('input:not([type=hidden]):not([disabled]), select');
+      (firstField ?? dialog.querySelector('button[data-action=close]')).focus();
+    }
+    function openForm(title,name,id,fields,submit = 'Simpan') {
+      openDialog(title,`<div class="dialog-body"><form data-form="${name}" data-id="${id ?? ''}">${fields}<p class="error" role="alert"></p>
+        <div class="form-actions"><button type="button" class="btn" data-action="close">Batal</button><button type="submit" class="btn primary">${submit}</button></div></form></div>`);
+    }
+    function productForm(id) {
+      const product = getProduct(id);
+      openForm(product ? 'Edit barang' : 'Tambah barang','product',id,`
+        <div class="field-grid">${field('Nama barang',textInput('name',product?.name,'required maxlength="70"'))}${field('SKU',textInput('sku',product?.sku,'required maxlength="28"'))}</div>
+        <div class="field-grid">${field('Jenis barang',selectInput('category',state.categories.map(item => [item.id,item.name]),product?.category))}${field('Stok (unit)',numberInput('stock',product?.stock ?? 0,'required'))}</div>
+        ${field('Harga Reguler (Rp)',numberInput('price',product?.price ?? '','required',1))}
+        <div class="field-grid">${field('Harga Member (Rp)',numberInput('member',product?.member ?? '','placeholder="Harga reguler"',1))}${field('Harga Grosir (Rp)',numberInput('wholesale',product?.wholesale ?? '','placeholder="Harga reguler"',1))}</div>
+        ${field('Status barang',activeInput(product?.active ?? true))}`);
+    }
+    function categoryForm(id) {
+      const category = state.categories.find(item => item.id === id);
+      openForm(category ? 'Edit jenis barang' : 'Tambah jenis barang','category',id,field('Nama jenis barang',textInput('name',category?.name,'required maxlength="35"')));
+    }
+    function customerForm(id) {
+      const customer = getCustomer(id);
+      openForm(customer ? 'Edit customer' : 'Tambah customer','customer',id,
+        field('Nama customer',textInput('name',customer?.name,'required maxlength="70"')) +
+        field('Telepon (opsional)',textInput('phone',customer?.phone,'type="tel" maxlength="30"')) +
+        field('Tipe customer',selectInput('tier',basicOptions(tiers),customer?.tier)));
+    }
+    function employeeForm(id) {
+      const employee = state.employees.find(item => item.id === id);
+      openForm(employee ? 'Edit pegawai' : 'Tambah pegawai','employee',id,
+        field('Nama pegawai',textInput('name',employee?.name,'required maxlength="70"')) +
+        field('Peran',selectInput('role',basicOptions(['Kasir','Admin']),employee?.role)) +
+        field('Status pegawai',activeInput(employee?.active ?? true)));
+    }
+    function cashForm() {
+      openForm('Catat arus kas','cash',null,
+        `<div class="field-grid">${field('Jenis',selectInput('type',[['Masuk','Pemasukan lain'],['Keluar','Pengeluaran']],'Keluar'))}${field('Tanggal',textInput('date',dateKey(new Date()),'type="date" required'))}</div>` +
+        field('Keterangan',textInput('description','','required maxlength="100"')) +
+        field('Nominal (Rp)',numberInput('amount','','required',1)));
+    }
+    function upsert(items,id,values) {
+      const item = items.find(entry => entry.id === id);
+      if (item) Object.assign(item,values);
+      else items.push({id:nextId++,...values});
+    }
+    function saveForm(form) {
+      const data = new FormData(form);
+      const kind = form.dataset.form;
+      const id = Number(form.dataset.id);
+      const value = key => String(data.get(key) ?? '').trim();
+      const optionalPrice = key => value(key) === '' ? null : Number(value(key));
+      const name = value('name');
+      const error = message => { form.querySelector('.error').textContent = message; };
+      const verb = id ? 'diperbarui' : 'ditambahkan';
+      if (kind !== 'cash' && !name) return error('Masukkan nama yang valid.');
+      switch (kind) {
+        case 'product': {
+          const sku = value('sku').toUpperCase();
+          if (!sku) return error('Masukkan SKU barang.');
+          if (state.products.some(item => item.id !== id && item.sku === sku)) return error('SKU ini sudah digunakan.');
+          upsert(state.products,id,{name,sku,category:Number(value('category')),stock:Number(value('stock')),
+            price:Number(value('price')),member:optionalPrice('member'),wholesale:optionalPrice('wholesale'),active:value('active') === 'yes'});
+          logAction(`Barang ${verb}`,`${name} · ${sku}`);
+          break;
+        }
+        case 'category':
+          if (state.categories.some(item => item.id !== id && item.name.toLowerCase() === name.toLowerCase())) return error('Jenis barang ini sudah ada.');
+          upsert(state.categories,id,{name});
+          logAction(`Jenis barang ${verb}`,name);
+          break;
+        case 'customer':
+          upsert(state.customers,id,{name,phone:value('phone'),tier:value('tier')});
+          logAction(`Customer ${verb}`,name);
+          break;
+        case 'employee':
+          upsert(state.employees,id,{name,role:value('role'),active:value('active') === 'yes'});
+          logAction(`Pegawai ${verb}`,name);
+          renderShell();
+          break;
+        case 'cash': {
+          const description = value('description');
+          if (!description) return error('Masukkan keterangan catatan kas.');
+          const type = value('type');
+          const amount = Number(value('amount'));
+          state.cash.push({id:nextId++, date:value('date'), type, description, amount});
+          logAction(type === 'Masuk' ? 'Pemasukan dicatat' : 'Pengeluaran dicatat',`${description} · ${rupiah(amount)}`);
+          break;
+        }
+      }
+      renderPage();
+      dialog.close();
+      notify(kind === 'cash' ? 'Catatan kas tersimpan.' : 'Perubahan tersimpan.');
+    }
+
+    function checkoutForm() {
+      const {total,valid} = currentCart();
+      if (!valid) return;
+      openForm('Pembayaran','checkout',null,
+        `<div class="total"><span>Total tagihan</span><strong>${money(total)}</strong></div>` +
+        field('Metode pembayaran',selectInput('method',basicOptions(methods),'Tunai')) +
+        `<div id="payment-detail"></div>`,'Selesaikan transaksi');
+      updatePaymentFields();
+    }
+    function updatePaymentFields() {
+      const form = dialog.querySelector('form');
+      const method = form.elements.method.value;
+      const {total} = currentCart();
+      form.querySelector('.error').textContent = '';
+      form.querySelector('#payment-detail').innerHTML = method === 'Tunai'
+        ? `${field('Uang diterima (Rp)',numberInput('paid',total,'required',0,Number.MAX_SAFE_INTEGER))}<div class="total" style="margin-top:8px"><span>Kembalian</span><output id="change">${money(0)}</output></div>`
+        : `<p class="manual">${method === 'QRIS' ? 'Periksa pembayaran di perangkat penerima QRIS.' : 'Periksa dana masuk pada rekening toko.'}</p>
+           <label class="inline" style="margin-top:9px"><input type="checkbox" name="confirmed" required style="width:17px;height:17px;flex:none"> Pembayaran sudah diterima</label>`;
+    }
+    function showReceipt(sale) {
+      openDialog('Struk penjualan',`<div class="dialog-body receipt"><div class="receipt-title"><h2>Meja Kasir</h2><p class="muted">Struk penjualan · ${sale.id}</p></div>
+        <div class="receipt-meta"><div><span>Waktu</span><strong>${fullDate(sale.date)}, ${timeLabel(sale.date)}</strong></div><div><span>Pegawai</span><strong>${escape(sale.employee)}</strong></div>
+          <div><span>Customer</span><strong>${escape(sale.customer)} · ${escape(sale.tier)}</strong></div><div><span>Metode</span><strong>${escape(sale.method)}</strong></div></div>
+        ${table(['Barang','>Jumlah','>Harga','>Subtotal'],sale.lines.map(line => `<tr><td>${escape(line.name)}</td><td class="right">${line.quantity}</td><td class="right">${money(line.price)}</td><td class="right">${money(lineTotal(line))}</td></tr>`),'')}
+        <div class="receipt-totals"><div><strong>Total</strong><strong>${money(sale.total)}</strong></div>${sale.method === 'Tunai' ? `<div><span>Uang diterima</span>${money(sale.paid)}</div><div><span>Kembalian</span>${money(sale.change)}</div>` : ''}</div>
+        <div class="form-actions"><button type="button" class="btn" data-action="close">Tutup</button><button type="button" class="btn primary" data-action="print">Cetak struk</button></div></div>`);
+    }
+    function completeSale(form) {
+      const {customer,tier,lines,total,valid} = currentCart();
+      const error = message => { form.querySelector('.error').textContent = message; };
+      if (!valid) return error('Periksa ketersediaan barang di keranjang.');
+      const method = form.elements.method.value;
+      const paid = method === 'Tunai' ? form.elements.paid.valueAsNumber : total;
+      if (!Number.isSafeInteger(paid) || paid < total) return error('Uang diterima kurang dari total tagihan.');
+      if (method !== 'Tunai' && !form.elements.confirmed.checked) return error('Konfirmasi pembayaran sudah diterima.');
+      const sale = {id:saleCode(),date:new Date(),customer:customer?.name ?? 'Umum',tier,employee:operator.name,lines,total,method,paid,change:paid-total};
+      lines.forEach(line => { getProduct(line.id).stock -= line.quantity; });
+      state.sales.push(sale);
+      logAction('Transaksi selesai',`${sale.id} · ${method} · ${rupiah(total)}`);
+      cart.clear();
+      customerId = 0;
+      renderPage();
+      showReceipt(sale);
+      notify('Transaksi selesai dan stok diperbarui.');
+    }
+
+    function refreshRegister() {
+      document.querySelector('#results').innerHTML = catalog();
+      document.querySelector('#cart').innerHTML = cartPanel();
+    }
+    function changeQuantity(id, out) {
+      const quantity = (cart.get(id) ?? 0) + (out ? -1 : 1);
+      const product = getProduct(id);
+      if (!out && (!product?.active || quantity > product.stock)) return notify('Stok yang tersedia tidak cukup.');
+      if (quantity > 0) cart.set(id,quantity);
+      else cart.delete(id);
+      refreshRegister();
+    }
+    const clickActions = {
+      'toggle-menu':() => {
+        const expanded = rail.classList.toggle('open');
+        topbar.querySelector('.mini-menu').setAttribute('aria-expanded',String(expanded));
+      },
+      'all-sales':() => { filters.allSales = !filters.allSales; renderPage(); },
+      'catalog-category':id => {
+        filters.category = id;
+        main.querySelectorAll('[data-action=catalog-category]').forEach(button => { button.setAttribute('aria-pressed',String(Number(button.dataset.id) === id)); });
+        main.querySelector('#results').innerHTML = catalog();
+      },
+      add:id => changeQuantity(id,false), minus:id => changeQuantity(id,true),
+      checkout:checkoutForm, product:productForm, category:categoryForm, customer:customerForm, employee:employeeForm, cash:cashForm,
+      receipt:(_,button) => {
+        const sale = state.sales.find(item => item.id === button.dataset.id);
+        if (sale) showReceipt(sale);
+      },
+      close:() => dialog.close(), print:() => window.print()
+    };
+    document.addEventListener('click',event => {
+      const button = event.target.closest('button[data-action]');
+      if (button && !button.disabled) {
+        const context = button.parentElement;
+        const action = button.dataset.action;
+        clickActions[action](Number(button.dataset.id),button);
+        if ((action === 'add' || action === 'minus') && !button.isConnected) {
+          const area = context.matches('.qty') ? '#cart' : '#results';
+          const replacement = main.querySelector(`${area} [data-action="${action}"][data-id="${button.dataset.id}"]:not(:disabled)`);
+          (replacement ?? main.querySelector('[data-search=kasir]')).focus({preventScroll:true});
+        } else if (action === 'all-sales') main.querySelector('[data-action=all-sales]')?.focus();
+      }
+      if (event.target.closest('.nav-link,.brand') && rail.classList.contains('open')) {
+        rail.classList.remove('open');
+        topbar.querySelector('.mini-menu').setAttribute('aria-expanded','false');
+      }
+    });
+    document.addEventListener('input',event => {
+      const input = event.target;
+      const search = input.dataset.search;
+      if (search) {
+        filters[search] = input.value;
+        main.querySelector('#results').innerHTML = resultViews[search]();
+      }
+      if (input.name === 'paid') {
+        const paid = input.valueAsNumber;
+        const total = currentCart().total;
+        dialog.querySelector('#change').textContent = Number.isFinite(paid) ? rupiah(Math.max(0,paid-total)) : '—';
+        dialog.querySelector('.error').textContent = '';
+      }
+    });
+    document.addEventListener('change',event => {
+      const input = event.target;
+      if (input.dataset.filter === 'sale-customer') {
+        customerId = Number(input.value);
+        refreshRegister();
+        main.querySelector('#sale-customer').focus({preventScroll:true});
+      } else if (input.dataset.filter) {
+        const key = input.dataset.filter;
+        filters[key] = input.value;
+        renderPage();
+        main.querySelector(`[data-filter="${key}"]`).focus({preventScroll:true});
+      } else if (input.name === 'method' && input.form?.dataset.form === 'checkout') updatePaymentFields();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key !== 'Enter' || event.target.dataset.search !== 'kasir') return;
+      const sku = event.target.value.trim().toUpperCase();
+      const product = state.products.find(item => item.sku === sku && item.active && (!filters.category || item.category === filters.category));
+      if (product) {
+        event.preventDefault();
+        changeQuantity(product.id,false);
+      }
+    });
+    dialog.addEventListener('submit',event => {
+      event.preventDefault();
+      const form = event.target;
+      if (!form.reportValidity()) return;
+      if (form.dataset.form === 'checkout') completeSale(form);
+      else saveForm(form);
+    });
+    dialog.addEventListener('close',() => {
+      if (dialog.open) return;
+      if (restoreFocus?.isConnected) restoreFocus.focus({preventScroll:true});
+      else {
+        const action = restoreFocus?.dataset.action;
+        const id = restoreFocus?.dataset.id;
+        const replacement = [...main.querySelectorAll('[data-action]')].find(button => button.dataset.action === action && button.dataset.id === id && !button.disabled);
+        (replacement ?? main).focus({preventScroll:true});
+      }
+    });
+    window.addEventListener('hashchange',navigate);
+    navigate();
+  </script>
+</body>
+</html>
